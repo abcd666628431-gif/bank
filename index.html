@@ -2302,7 +2302,7 @@
       updateMonthUI();
 
       const currentMonthItems = wishlist.filter(item => isSameMonthYear(item.month, state.currentYear, state.currentMonth));
-      const currentMonthIncomes = state.incomes.filter(item => isSameMonthYear(item.month, state.currentYear, state.currentMonth));
+      const currentMonthIncomes = state.incomes.filter(item => !pendingDeletedIncome.has(String(item.id)) && isSameMonthYear(item.month, state.currentYear, state.currentMonth));
 
       const fixedItems = currentMonthItems.filter(i => isFixedItem(i));
       const variableItems = currentMonthItems.filter(i => !isFixedItem(i));
@@ -2311,22 +2311,17 @@
       const fixedSum = roundCents(fixedItems.reduce((s, i) => s + Number(i.price || 0), 0));
       const variableSum = roundCents(variableItems.reduce((s, i) => s + Number(i.price || 0), 0));
 
-      const realNow = new Date();
-      const realIdx = monthStrToIndex(getMonthStr(realNow.getFullYear(), realNow.getMonth() + 1));
-      const viewIdx = monthStrToIndex(getMonthStr(state.currentYear, state.currentMonth));
-      const cutoffIdx = viewIdx;
-
-const wealthLabel = document.getElementById('total-wealth-label');
+      const wealthLabel = document.getElementById('total-wealth-label');
       if (wealthLabel) {
         wealthLabel.innerText = '總資產';
       }
 
       const currentPurchasedExpense = roundCents(currentMonthItems.filter(i => i.purchased).reduce((s, i) => s + Number(i.price || 0), 0));
-      const allPurchasedExpense = roundCents(wishlist.filter(i => i.purchased && monthStrToIndex(i.month) <= cutoffIdx).reduce((s, i) => s + Number(i.price || 0), 0));
+      const allPurchasedExpense = roundCents(wishlist.filter(i => i.purchased).reduce((s, i) => s + Number(i.price || 0), 0));
 
       const currentSettledIncome = roundCents(currentMonthIncomes.filter(i => i.received).reduce((s, i) => s + Number(i.price || 0), 0));
       const currentPendingIncome = roundCents(currentMonthIncomes.filter(i => !i.received).reduce((s, i) => s + Number(i.price || 0), 0));
-      const allSettledIncome = roundCents(state.incomes.filter(i => i.received && monthStrToIndex(i.month) <= cutoffIdx).reduce((s, i) => s + Number(i.price || 0), 0));
+      const allSettledIncome = roundCents(state.incomes.filter(i => !pendingDeletedIncome.has(String(i.id)) && i.received).reduce((s, i) => s + Number(i.price || 0), 0));
 
       const totalWealth = roundCents(allSettledIncome - allPurchasedExpense);
       const remaining = roundCents(currentSettledIncome - currentPurchasedExpense);
@@ -2448,6 +2443,7 @@ const wealthLabel = document.getElementById('total-wealth-label');
       const listContainer = document.getElementById('category-breakdown-list');
       if (sortedCats.length === 0) {
         listContainer.innerHTML = `<div class="text-[10px] text-subText text-center py-4">本月尚無已付費項目 (打剔後顯示)</div>`;
+        renderCategoryMonthlyChart(wishlist);
         return;
       }
 
@@ -3615,7 +3611,7 @@ function renderCategoryMonthlyChart(wishlist) {
 
       for (let m = 1; m <= 12; m++) {
         const txs = wishlist.filter(t => isSameMonthYear(t.month, year, m) && t.purchased);
-        const incs = state.incomes.filter(i => isSameMonthYear(i.month, year, m) && i.received);
+        const incs = state.incomes.filter(i => !pendingDeletedIncome.has(String(i.id)) && isSameMonthYear(i.month, year, m) && i.received);
         const incRaw = incs.reduce((sum, i) => sum + Number(i.price || 0), 0);
         const expRaw = txs.reduce((sum, t) => sum + Number(t.price || 0), 0);
         const inc = Number.isFinite(incRaw) ? roundCents(incRaw) : 0;
