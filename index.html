@@ -130,7 +130,10 @@
                 <span class="text-xs font-bold text-[#1C1A18] font-sans" id="total-wealth-amount">$0</span>
               </div>
               <span class="text-[10px] text-subText font-medium block">本月可用餘額</span>
-              <div class="text-2xl font-bold text-[#1C1A18] font-sans tracking-tight" id="remaining-amount">$0</div>
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <div class="text-2xl font-bold text-[#1C1A18] font-sans tracking-tight" id="remaining-amount">$0</div>
+                <span id="remaining-spent-badge" class="text-xs font-bold text-rose-600 font-sans">(-$0)</span>
+              </div>
               <p id="remaining-desc" class="text-[9px] text-subText mt-0.5">本月已入帳收入扣除已付開支之剩餘額度</p>
             </div>
             <div class="text-right">
@@ -141,26 +144,27 @@
         </div>
       </section>
 
-<!-- 本月收入區 -->
+      <!-- 本月收入區 -->
       <section class="bg-cardBg rounded-2xl p-3 shadow-sm border border-[#EBE7E0] space-y-2">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <h2 class="text-xs font-bold text-[#1C1A18]">本月收入區</h2>
                 <span class="text-[9px] font-semibold text-emerald-800 bg-emerald-100/70 border border-emerald-200 px-1.5 py-0.5 rounded-full">進帳記錄</span>
+                <span id="income-total-badge" class="text-[10px] font-bold text-emerald-700 font-sans">共 $0</span>
               </div>
               <p class="text-[9px] text-subText">勾選項目代表已實際入帳，即時增加資產與餘額</p>
             </div>
           </div>
-          <button type="button" onclick="openIncomeModal()" class="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-[11px] font-semibold transition active:scale-95 border border-emerald-200">
+          <button type="button" onclick="openIncomeModal()" class="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-lg text-[11px] font-semibold transition active:scale-95 border border-emerald-200 flex-shrink-0">
             <i class="ph ph-plus font-bold"></i>
             <span>新增收入</span>
           </button>
         </div>
 
-        <div id="income-items-container" class="space-y-1.5 pt-1"></div>
+        <div id="income-items-container" class="grid grid-cols-2 gap-1.5 pt-1"></div>
       </section>
 
       <!-- 類別支出分佈 (僅統計已剔選扣款項目) -->
@@ -197,7 +201,7 @@
             </div>
           </div>
 
-<div id="category-breakdown-list" class="flex-1 space-y-1.5 overflow-hidden max-h-36 overflow-y-auto custom-scroll pr-1"></div>
+          <div id="category-breakdown-list" class="flex-1 space-y-1.5 overflow-hidden max-h-36 overflow-y-auto custom-scroll pr-1"></div>
         </div>
 
         <!-- 類別支出專屬：全年每月支出堆疊柱形走勢圖 -->
@@ -211,6 +215,29 @@
           </div>
           <div id="category-monthly-chart" class="w-full h-24 flex items-center justify-center"></div>
         </div>
+      </section>
+
+      <!-- 待買區 (獨立採購清單，不直接影響餘額) -->
+      <section class="bg-cardBg rounded-2xl p-3 shadow-sm border border-[#EBE7E0] space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 class="text-xs font-bold text-[#1C1A18]">待買區</h2>
+                <span class="text-[9px] font-semibold text-orange-800 bg-orange-100/70 border border-orange-200 px-1.5 py-0.5 rounded-full">採購清單</span>
+                <span id="tobuy-total-badge" class="text-[10px] font-bold text-orange-700 font-sans">共 $0</span>
+              </div>
+              <p class="text-[9px] text-subText">獨立記錄想買的物品（不扣餘額），確定購買可一鍵轉入不固定</p>
+            </div>
+          </div>
+          <button type="button" onclick="openTobuyModal()" class="flex items-center gap-1 px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-800 rounded-lg text-[11px] font-semibold transition active:scale-95 border border-orange-200 flex-shrink-0">
+            <i class="ph ph-plus font-bold"></i>
+            <span>新增待買</span>
+          </button>
+        </div>
+
+        <div id="tobuy-items-container" class="grid grid-cols-2 gap-1.5 pt-1"></div>
       </section>
 
       <!-- 待付費區 -->
@@ -414,7 +441,7 @@
 
         <div>
           <label class="block text-[11px] font-medium text-gray-500 mb-1">歸屬月份 (YYYY-MM)</label>
-          <input type="month" id="wishlist-item-month" placeholder="YYYY-MM" pattern="\d{4}-\d{1,2}" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark font-sans">
+          <input type="month" id="wishlist-item-month" placeholder="2026-12" pattern="\d{4}-\d{1,2}" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark font-sans">
         </div>
 
         <div>
@@ -465,7 +492,7 @@
 
         <div>
           <label class="block text-[11px] font-medium text-gray-500 mb-1">歸屬月份 (YYYY-MM)</label>
-          <input type="month" id="income-item-month" placeholder="YYYY-MM" pattern="\d{4}-\d{1,2}" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark font-sans">
+          <input type="month" id="income-item-month" placeholder="2026-12" pattern="\d{4}-\d{1,2}" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark font-sans">
         </div>
 
         <label class="flex items-center gap-2 px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl cursor-pointer select-none">
@@ -476,6 +503,42 @@
         <div class="pt-2 flex gap-2">
           <button type="button" onclick="closeIncomeModal()" class="flex-1 py-2 bg-[#EAE6DE] text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition">取消</button>
           <button type="submit" id="income-submit-btn" class="flex-1 py-2 bg-emerald-800 text-white font-semibold rounded-xl hover:opacity-95 transition">儲存收入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: 新增/編輯待買項目 -->
+  <div id="tobuy-modal" role="dialog" aria-modal="true" aria-labelledby="tobuy-modal-title" onclick="handleBackdropClick(event, 'tobuy-modal')" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-md rounded-2xl p-4 shadow-2xl space-y-3 border border-[#ECE8E1]" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b pb-2 border-gray-100">
+        <h3 id="tobuy-modal-title" class="font-bold text-sm text-gray-800">新增待買項目</h3>
+        <button type="button" onclick="closeTobuyModal()" aria-label="關閉視窗" class="p-1 rounded-full text-gray-400 hover:text-gray-700">
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </div>
+
+      <form id="tobuy-form" onsubmit="handleTobuySubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="tobuy-edit-id">
+
+        <div>
+          <label class="block text-[11px] font-medium text-gray-500 mb-1">物品名稱</label>
+          <input type="text" id="tobuy-item-title" maxlength="60" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-gray-500 mb-1">預估金額 ($)</label>
+          <input type="number" step="0.01" id="tobuy-item-price" min="0" max="1000000000000" required class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark font-sans">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-gray-500 mb-1">備註說明 (選填)</label>
+          <input type="text" id="tobuy-item-note" maxlength="160" class="w-full px-3 py-2 bg-[#FAF8F5] border border-gray-200 rounded-xl focus:outline-none focus:border-brandDark">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeTobuyModal()" class="flex-1 py-2 bg-[#EAE6DE] text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition">取消</button>
+          <button type="submit" id="tobuy-submit-btn" class="flex-1 py-2 bg-orange-600 text-white font-semibold rounded-xl hover:opacity-95 transition">儲存待買</button>
         </div>
       </form>
     </div>
@@ -1013,6 +1076,14 @@
           updatedAt
         };
 
+        if (item.paidAt !== undefined && item.paidAt !== null) {
+          const pTs = Number(item.paidAt);
+          if (Number.isFinite(pTs) && pTs > 0) {
+            normalizedItem.paidAt = pTs;
+          } else {
+            delete normalizedItem.paidAt;
+          }
+        }
         if (item.rolledFromMonth && !fixed) {
           normalizedItem.rolledFromMonth = normalizeMonthStr(item.rolledFromMonth) || undefined;
         } else {
@@ -1491,6 +1562,9 @@
         if (key === 'price') {
           return Math.abs(Number(actual || 0) - Number(expected || 0)) < 0.005;
         }
+        if (key === 'paidAt') {
+          return Number(actual || 0) === Number(expected || 0);
+        }
         return actual === expected;
       });
     }
@@ -1509,7 +1583,8 @@
       wishlist: normalizeWishlistItems(safeArrayParse(localWishlist, []))
         .filter(w => !pendingDeletedWish.has(String(w.id)) && !isUnpurchasedFixedItemBlocked(w)),
       incomes: normalizeIncomeItems(safeArrayParse(localIncomes, []))
-        .filter(i => !pendingDeletedIncome.has(String(i.id)))
+        .filter(i => !pendingDeletedIncome.has(String(i.id))),
+      tobuy: normalizeTobuyItems(safeJSONParse(safeGetItem('budget_tobuy'), []))
     };
     window.__appState = state;
 
@@ -1632,6 +1707,9 @@
       } else if (e.key === 'budget_incomes') {
         mergeIncomeFromStorage(e.newValue);
         render();
+      } else if (e.key === 'budget_tobuy') {
+        state.tobuy = normalizeTobuyItems(safeJSONParse(e.newValue, []));
+        renderTobuy();
       } else if (e.key === 'budget_stopped_series_state') {
         const nextState = safePendingMap(e.newValue);
         Object.keys(nextState).forEach(k => {
@@ -1744,12 +1822,13 @@
       if (abs >= 1e12) return sign + (abs / 1e12).toFixed(1).replace(/\.0$/, '') + '兆';
       if (abs >= 1e8) return sign + (abs / 1e8).toFixed(1).replace(/\.0$/, '') + '億';
       if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-      if (abs >= 1e3) return sign + (abs / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+      if (abs >= 999.5) return sign + (abs / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+      if (abs < 0.5) return sign + '<1';
       return sign + Math.round(abs).toLocaleString();
     }
 
     function getActiveModalElement() {
-      const priorityOrder = ['custom-delete-modal', 'wishlist-modal', 'income-modal'];
+      const priorityOrder = ['custom-delete-modal', 'wishlist-modal', 'income-modal', 'tobuy-modal'];
       for (const id of priorityOrder) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) return el;
@@ -1794,6 +1873,8 @@
         closeWishlistModal();
       } else if (modalId === 'income-modal') {
         closeIncomeModal();
+      } else if (modalId === 'tobuy-modal') {
+        closeTobuyModal();
       }
     }
 
@@ -1919,6 +2000,9 @@
           const mergedPurchased = !!(existing.purchased || item.purchased);
           const mergedNote = existing.note || item.note || '';
           const mergedRecurring = (existing.recurring !== false && item.recurring !== false);
+          const pA = Number(existing.paidAt) || 0;
+          const pB = Number(item.paidAt) || 0;
+          const mergedPaidAt = (pA > 0 && pB > 0) ? Math.min(pA, pB) : (pA || pB || undefined);
           const itemIsNewer = getItemUpdatedAt(item) > getItemUpdatedAt(existing);
 
           const preferNew =
@@ -1930,6 +2014,7 @@
             item.purchased = mergedPurchased;
             item.note = mergedNote;
             item.recurring = mergedRecurring;
+            if (mergedPaidAt) item.paidAt = mergedPaidAt;
             toRemoveIds.push(String(existing.id));
             const idx = result.indexOf(existing);
             if (idx !== -1) result[idx] = item;
@@ -1938,6 +2023,7 @@
             existing.purchased = mergedPurchased;
             existing.note = mergedNote;
             existing.recurring = mergedRecurring;
+            if (mergedPaidAt) existing.paidAt = mergedPaidAt;
             // 兩份重複資料若內容不同，採用較新的金額/名稱，避免永遠保留舊價
             if (itemIsNewer && String(existing.id) === deterministicId) {
               existing.price = item.price;
@@ -2295,6 +2381,7 @@
       renderCategories(wishlist);
       renderWishlist(wishlist);
       renderIncome();
+      renderTobuy();
       renderAnnualChart(wishlist);
     }
 
@@ -2330,6 +2417,10 @@
 
       document.getElementById('total-wealth-amount').innerText = formatCurrency(totalWealth);
       document.getElementById('remaining-amount').innerText = formatCurrency(remaining);
+      const spentBadge = document.getElementById('remaining-spent-badge');
+      if (spentBadge) {
+        spentBadge.innerText = `(-${formatCurrency(currentPurchasedExpense)})`;
+      }
       document.getElementById('chart-total-expense').innerText = formatCurrency(currentPurchasedExpense);
 
       const statusTag = document.getElementById('expense-status-tag');
@@ -2447,7 +2538,7 @@
         return;
       }
 
-listContainer.innerHTML = sortedCats.map(cat => `
+      listContainer.innerHTML = sortedCats.map(cat => `
         <div class="flex items-center justify-between text-[11px]">
           <div class="flex items-center gap-1.5 w-20 truncate">
             <span class="w-1.5 h-1.5 rounded-full flex-shrink-0" style="background-color: ${cat.color};"></span>
@@ -2547,6 +2638,7 @@ function renderCategoryMonthlyChart(wishlist) {
 
     function renderIncome() {
       const container = document.getElementById('income-items-container');
+      const totalBadge = document.getElementById('income-total-badge');
       const currentIncomes = state.incomes
         .filter(item => !pendingDeletedIncome.has(String(item.id)) && isSameMonthYear(item.month, state.currentYear, state.currentMonth))
         .sort((a, b) => {
@@ -2556,8 +2648,16 @@ function renderCategoryMonthlyChart(wishlist) {
           return String(b.id || '').localeCompare(String(a.id || ''));
         });
 
+      const settledSum = clampAmount(currentIncomes.filter(i => i.received).reduce((s, i) => s + Number(i.price || 0), 0));
+      const allSum = clampAmount(currentIncomes.reduce((s, i) => s + Number(i.price || 0), 0));
+      if (totalBadge) {
+        totalBadge.innerText = settledSum === allSum
+          ? `共 ${formatCurrency(settledSum)}`
+          : `已入帳 ${formatCurrency(settledSum)} / 共 ${formatCurrency(allSum)}`;
+      }
+
       if (currentIncomes.length === 0) {
-        container.innerHTML = `<div onclick="openIncomeModal()" class="text-[9px] text-subText text-center py-2.5 bg-white hover:bg-emerald-50/40 cursor-pointer rounded-lg border border-dashed border-gray-200 transition">本月尚無收入記錄（點擊新增）</div>`;
+        container.innerHTML = `<div onclick="openIncomeModal()" class="col-span-2 text-[9px] text-subText text-center py-2.5 bg-white hover:bg-emerald-50/40 cursor-pointer rounded-lg border border-dashed border-gray-200 transition">本月尚無收入記錄（點擊新增）</div>`;
         return;
       }
 
@@ -2567,23 +2667,23 @@ function renderCategoryMonthlyChart(wishlist) {
         const cardBg = isReceived ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-gray-100 opacity-80';
 
         return `
-          <div class="flex items-center justify-between p-1.5 rounded-lg border ${cardBg} transition group">
+          <div class="flex items-center justify-between pl-1.5 pr-1 py-1.5 rounded-lg border ${cardBg} transition group min-w-0">
             <div onclick="toggleIncomeReceived('${jsArg(item.id)}')" class="flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer active:opacity-70">
               <input type="checkbox" ${isReceived ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleIncomeReceived('${jsArg(item.id)}')" aria-label="切換 ${escapeHtml(item.title)} 入帳狀態" class="compact-checkbox w-4 h-4 rounded text-emerald-700 cursor-pointer flex-shrink-0">
               <div class="min-w-0 flex-1">
-                <span onclick="handleSmartTextClick(event, this)" class="text-[11px] ${textStyle} break-words line-clamp-2 block select-none" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
+                <span onclick="handleSmartTextClick(event, this)" class="text-[10px] leading-tight ${textStyle} break-words line-clamp-2 block select-none" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
               </div>
             </div>
 
-            <div class="flex items-center gap-0.5 flex-shrink-0 ml-1">
-              <span class="text-[11px] font-bold font-sans ${isReceived ? 'text-emerald-700' : 'text-gray-400 line-through'} mr-1 max-w-[96px] truncate" title="+${formatCurrency(item.price)}">
+            <div class="flex items-center gap-0 flex-shrink-0 ml-1">
+              <span class="text-[10px] font-bold font-sans ${isReceived ? 'text-emerald-700' : 'text-gray-400 line-through'} mr-0.5 max-w-[60px] truncate" title="+${formatCurrency(item.price)}">
                 +${formatCurrency(item.price)}
               </span>
-              <button type="button" onclick="event.stopPropagation(); editIncomeItem('${jsArg(item.id)}')" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}" class="w-6 h-7 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 active:scale-90 transition p-0">
-                <i class="ph ph-pencil-simple text-[11px] pointer-events-none"></i>
+              <button type="button" onclick="event.stopPropagation(); editIncomeItem('${jsArg(item.id)}')" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 active:scale-90 transition p-0">
+                <i class="ph ph-pencil-simple text-[13px] pointer-events-none"></i>
               </button>
-              <button type="button" onclick="event.stopPropagation(); deleteIncomeItem('${jsArg(item.id)}')" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}" class="w-6 h-7 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-90 transition p-0">
-                <i class="ph ph-trash text-[11px] pointer-events-none"></i>
+              <button type="button" onclick="event.stopPropagation(); deleteIncomeItem('${jsArg(item.id)}')" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-90 transition p-0">
+                <i class="ph ph-trash text-[13px] pointer-events-none"></i>
               </button>
             </div>
           </div>
@@ -2735,7 +2835,8 @@ function renderCategoryMonthlyChart(wishlist) {
         const title = document.getElementById('income-item-title').value.trim().slice(0, 60);
         const rawMonth = document.getElementById('income-item-month').value || currentMonthStr;
         const month = normalizeMonthStr(rawMonth);
-        const rawPriceInput = Number(document.getElementById('income-item-price').value);
+        const rawPriceStr = String(document.getElementById('income-item-price').value || '').trim();
+        const rawPriceInput = Number(rawPriceStr);
         const receivedEl = document.getElementById('income-item-received');
         const received = receivedEl ? !!receivedEl.checked : true;
 
@@ -2744,10 +2845,10 @@ function renderCategoryMonthlyChart(wishlist) {
           return;
         }
         if (!month) {
-          showToast('請選擇有效月份 (YYYY-MM)', true);
+          showToast('請選擇有效月份 (1970-2100，格式 YYYY-MM)', true);
           return;
         }
-        if (!Number.isFinite(rawPriceInput) || rawPriceInput < 0 || rawPriceInput > MAX_AMOUNT) {
+        if (rawPriceStr === '' || !Number.isFinite(rawPriceInput) || rawPriceInput < 0 || rawPriceInput > MAX_AMOUNT) {
           showToast('請輸入有效金額', true);
           return;
         }
@@ -2894,6 +2995,17 @@ function renderCategoryMonthlyChart(wishlist) {
           return String(b.id || '').localeCompare(String(a.id || ''));
         });
 
+      const formatPaidTime = (ts) => {
+        const n = Number(ts);
+        if (!Number.isFinite(n) || n <= 0) return '';
+        const d = new Date(n);
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}/${dd} ${hh}:${min}`;
+      };
+
       const renderItemsList = (items, catType) => {
         if (items.length === 0) {
           return `<div onclick="openWishlistModal(null, '${catType}')" class="text-[9px] text-subText text-center py-2.5 bg-white hover:bg-gray-50 cursor-pointer rounded-lg border border-dashed border-gray-200 transition">無項目（點擊新增）</div>`;
@@ -2909,27 +3021,32 @@ function renderCategoryMonthlyChart(wishlist) {
           const stoppedBadge = isStoppedFixed
             ? `<span class="inline-block text-[7.5px] font-semibold text-gray-500 bg-gray-100 border border-gray-200 px-1 rounded mt-0.5 mr-1">已停止固定</span>`
             : '';
+          const paidTimeStr = isPurchased ? formatPaidTime(item.paidAt) : '';
+          const paidTimeBadge = paidTimeStr
+            ? `<span class="inline-block text-[7.5px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1 rounded mt-0.5 mr-1" title="首次付費時間">付 ${paidTimeStr}</span>`
+            : '';
+          const hasSubLine = !!(rolledBadge || stoppedBadge || paidTimeBadge || item.note);
 
           return `
             <div class="flex items-center justify-between pl-1.5 pr-1 py-1.5 rounded-lg border border-[#ECE6DB] ${cardBg} transition group min-w-0">
-              <div onclick="toggleWishlistPurchased('${jsArg(item.id)}')" class="flex items-start gap-1.5 flex-1 min-w-0 cursor-pointer active:opacity-70">
-                <input type="checkbox" ${isPurchased ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleWishlistPurchased('${jsArg(item.id)}')" aria-label="切換 ${escapeHtml(item.title)} 付款狀態" class="compact-checkbox w-4 h-4 mt-0.5 rounded text-emerald-700 cursor-pointer flex-shrink-0">
+              <div onclick="toggleWishlistPurchased('${jsArg(item.id)}')" class="flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer active:opacity-70">
+                <input type="checkbox" ${isPurchased ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleWishlistPurchased('${jsArg(item.id)}')" aria-label="切換 ${escapeHtml(item.title)} 付款狀態" class="compact-checkbox w-4 h-4 rounded text-emerald-700 cursor-pointer flex-shrink-0">
                 <div class="min-w-0 flex-1">
-                  <span onclick="handleSmartTextClick(event, this)" class="text-[10px] leading-tight ${textStyle} break-words line-clamp-2 block select-none" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
-                  ${(rolledBadge || stoppedBadge) ? `<div class="leading-none">${rolledBadge}${stoppedBadge}</div>` : ''}
+                  <span onclick="handleSmartTextClick(event, this)" class="text-[10px] leading-tight ${textStyle} break-words line-clamp-2 block select-none ${hasSubLine ? 'translate-y-[4.5px]' : ''}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
+                  ${(rolledBadge || stoppedBadge || paidTimeBadge) ? `<div class="leading-none">${rolledBadge}${stoppedBadge}${paidTimeBadge}</div>` : ''}
                   ${item.note ? `<span onclick="handleSmartTextClick(event, this)" class="text-[8px] leading-tight text-subText break-words line-clamp-2 block select-none mt-0.5" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</span>` : ''}
                 </div>
               </div>
 
-              <div class="flex items-center gap-0.5 flex-shrink-0 ml-1">
+              <div class="flex items-center gap-0 flex-shrink-0 ml-1">
                 <span class="text-[10px] font-bold font-sans ${isPurchased ? 'line-through text-gray-400' : 'text-gray-800'} mr-0.5 max-w-[60px] truncate" title="${formatCurrency(item.price)}">
                   ${formatCurrency(item.price)}
                 </span>
-                <button type="button" onclick="event.stopPropagation(); editWishlistItem('${jsArg(item.id)}')" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}" class="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 active:scale-95 transition p-0">
-                  <i class="ph ph-pencil-simple text-[11px] pointer-events-none"></i>
+                <button type="button" onclick="event.stopPropagation(); editWishlistItem('${jsArg(item.id)}')" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 active:scale-95 transition p-0">
+                  <i class="ph ph-pencil-simple text-[13px] pointer-events-none"></i>
                 </button>
-                <button type="button" onclick="event.stopPropagation(); deleteWishlistItem('${jsArg(item.id)}')" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}" class="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition p-0">
-                  <i class="ph ph-trash text-[11px] pointer-events-none"></i>
+                <button type="button" onclick="event.stopPropagation(); deleteWishlistItem('${jsArg(item.id)}')" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition p-0">
+                  <i class="ph ph-trash text-[13px] pointer-events-none"></i>
                 </button>
               </div>
             </div>
@@ -2949,14 +3066,20 @@ function renderCategoryMonthlyChart(wishlist) {
       const nowTs = Date.now();
       item.purchased = !item.purchased;
       item.updatedAt = nowTs;
-      const seq = queueWishUpdate(strId, { purchased: item.purchased, updatedAt: nowTs });
+      const updatePayload = { purchased: item.purchased, updatedAt: nowTs };
+      // 僅在首次勾選付款時寫入 paidAt，後續取消或重新勾選皆保留首次時間
+      if (item.purchased && !item.paidAt) {
+        item.paidAt = nowTs;
+        updatePayload.paidAt = nowTs;
+      }
+      const seq = queueWishUpdate(strId, updatePayload);
       saveToLocalStorage();
       render();
       showToast(item.purchased ? `已付費 (已扣款)` : `已還原未付費`);
 
       if (isWishlistCloudReady && fbSetDoc && fbDoc) {
         markWishWriteInFlight(strId);
-        withCloudTimeout(fbSetDoc(fbDoc(db, 'shared_wishlist', strId), { purchased: item.purchased, updatedAt: nowTs }, { merge: true }))
+        withCloudTimeout(fbSetDoc(fbDoc(db, 'shared_wishlist', strId), updatePayload, { merge: true }))
           .then(() => {
             clearWishWriteInFlight(strId);
             if (pendingDeletedWish.has(strId)) {
@@ -3237,7 +3360,8 @@ function renderCategoryMonthlyChart(wishlist) {
         const title = document.getElementById('wishlist-item-title').value.trim().slice(0, 60);
         const rawMonth = document.getElementById('wishlist-item-month').value || currentMonthStr;
         const month = normalizeMonthStr(rawMonth);
-        const rawPriceInput = Number(document.getElementById('wishlist-item-price').value);
+        const rawPriceStr = String(document.getElementById('wishlist-item-price').value || '').trim();
+        const rawPriceInput = Number(rawPriceStr);
         const rawCategory = document.getElementById('wishlist-item-category').value;
         const category = rawCategory === '固定' ? '固定' : '不固定';
         const note = document.getElementById('wishlist-item-note').value.trim().slice(0, 160);
@@ -3251,10 +3375,10 @@ function renderCategoryMonthlyChart(wishlist) {
           return;
         }
         if (!month) {
-          showToast('請選擇有效月份 (YYYY-MM)', true);
+          showToast('請選擇有效月份 (1970-2100，格式 YYYY-MM)', true);
           return;
         }
-        if (!Number.isFinite(rawPriceInput) || rawPriceInput < 0 || rawPriceInput > MAX_AMOUNT) {
+        if (rawPriceStr === '' || !Number.isFinite(rawPriceInput) || rawPriceInput < 0 || rawPriceInput > MAX_AMOUNT) {
           showToast('請輸入有效金額', true);
           return;
         }
@@ -3654,10 +3778,8 @@ function renderCategoryMonthlyChart(wishlist) {
       }
     }
 
-    // 只有「檢視年份＝現實年份」時才高亮當月，避免看別年時也亮同月份
+    // 亮顯目前正檢視的月份，方便在任意年份快速辨識所在月份
     function getHighlightMonth() {
-      const realNow = new Date();
-      if (state.currentYear !== realNow.getFullYear()) return 0;
       return state.currentMonth;
     }
 
@@ -3787,6 +3909,10 @@ function renderCategoryMonthlyChart(wishlist) {
       for (let v = bottomVal; v <= topVal && ticks.length < 40; v += step) {
         if (Math.abs(v) > step * 0.25) ticks.push(v);
       }
+      if (ticks.length > 7) {
+        const stride = Math.ceil(ticks.length / 6);
+        ticks = ticks.filter((_, i) => i % stride === 0 || i === ticks.length - 1);
+      }
       ticks.push(0);
       ticks.sort((a, b) => a - b);
 
@@ -3888,9 +4014,9 @@ function renderCategoryMonthlyChart(wishlist) {
         }
 
         labels.sort((a, b) => a.y - b.y);
-        const minGap = 8.5;
-        const minY = 9;
-        const maxY = plotBottom;
+        const minGap = 11;
+        const minY = 8;
+        const maxY = plotBottom - 2;
 
         for (let i = 0; i < labels.length; i++) {
           if (i === 0) {
@@ -4106,9 +4232,12 @@ function renderCategoryMonthlyChart(wishlist) {
       if (fromServer) {
         Array.from(pendingDeletedWish).forEach(delId => {
           if (!presentServerIds.has(delId) && canExpireTombstone(delId)) {
-            clearOfflineDeletion('wish', delId, { silent: true });
+            pendingDeletedWish.delete(delId);
+            delete deletionTimestamps[delId];
           }
         });
+        safeSetItem('budget_deletion_timestamps', JSON.stringify(deletionTimestamps));
+        safeSetItem('budget_deleted_wish', JSON.stringify(Array.from(pendingDeletedWish)));
       }
 
       // 以當前最新 state.wishlist 比對（而非 await 前的舊快照），避免非同步等待期間使用者剛刪除的項目被加回
@@ -4263,9 +4392,12 @@ function renderCategoryMonthlyChart(wishlist) {
       if (fromServer) {
         Array.from(pendingDeletedIncome).forEach(delId => {
           if (!presentServerIds.has(delId) && canExpireTombstone(delId)) {
-            clearOfflineDeletion('income', delId, { silent: true });
+            pendingDeletedIncome.delete(delId);
+            delete deletionTimestamps[delId];
           }
         });
+        safeSetItem('budget_deletion_timestamps', JSON.stringify(deletionTimestamps));
+        safeSetItem('budget_deleted_income', JSON.stringify(Array.from(pendingDeletedIncome)));
       }
 
       const missingUploads = [];
@@ -4431,11 +4563,297 @@ function renderCategoryMonthlyChart(wishlist) {
       diagLog(`未捕捉非同步異常：${(e && e.reason && e.reason.message) || e.reason || e}`, true);
     });
 
+    // ==================== 待買區 (方案 A：獨立採購清單，不直接影響餘額) ====================
+    let isSubmittingTobuy = false;
+    const movingTobuyIds = new Set();
+
+    function normalizeTobuyItems(items) {
+      if (!Array.isArray(items)) return [];
+      const seen = new Set();
+      const out = [];
+      items.forEach((item, index) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+        let id = item.id ? String(item.id).trim() : makeId('tobuy');
+        while (seen.has(id)) id = makeId('tobuy');
+        seen.add(id);
+        const title = item.title === null || item.title === undefined ? '' : String(item.title).trim().slice(0, 60);
+        const note = item.note === null || item.note === undefined ? '' : String(item.note).trim().slice(0, 160);
+        const priceNum = Number(item.price);
+        const price = Number.isFinite(priceNum) && priceNum >= 0 ? clampAmount(priceNum) : 0;
+        const createdAt = Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) > 0 ? Number(item.createdAt) : (Date.now() - index);
+        const updatedAt = Number.isFinite(Number(item.updatedAt)) && Number(item.updatedAt) > 0 ? Number(item.updatedAt) : createdAt;
+        out.push({ id, title: title || '未命名物品', price, note, createdAt, updatedAt });
+      });
+      return out;
+    }
+
+    function loadTobuyFromStorage() {
+      const raw = safeGetItem('budget_tobuy');
+      return normalizeTobuyItems(safeJSONParse(raw, []));
+    }
+
+    function saveTobuyToStorage(list) {
+      const normalized = normalizeTobuyItems(list);
+      if (state) state.tobuy = normalized;
+      safeSetItem('budget_tobuy', JSON.stringify(normalized));
+    }
+
+    function renderTobuy() {
+      const container = document.getElementById('tobuy-items-container');
+      const totalBadge = document.getElementById('tobuy-total-badge');
+      if (!container) return;
+
+      const sourceList = (state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage();
+      const list = sourceList.slice().sort((a, b) => {
+        const tDiff = Number(b.createdAt || 0) - Number(a.createdAt || 0);
+        if (tDiff !== 0) return tDiff;
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      });
+      const totalSum = clampAmount(list.reduce((s, i) => s + Number(i.price || 0), 0));
+      if (totalBadge) {
+        totalBadge.innerText = `共 ${formatCurrency(totalSum)}`;
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div onclick="openTobuyModal()" class="col-span-2 text-[9px] text-subText text-center py-2.5 bg-white hover:bg-orange-50/40 cursor-pointer rounded-lg border border-dashed border-gray-200 transition">尚無待買物品（點擊新增）</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="flex items-center justify-between pl-1.5 pr-1 py-1.5 rounded-lg border border-orange-200/70 bg-orange-50/25 transition group gap-1 min-w-0">
+          <div onclick="moveTobuyToWishlist('${jsArg(item.id)}')" class="flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer active:opacity-70" title="勾選即轉入本月不固定開支（已付費）">
+            <input type="checkbox" onclick="event.stopPropagation()" onchange="moveTobuyToWishlist('${jsArg(item.id)}')" aria-label="將 ${escapeHtml(item.title)} 轉入本月不固定開支並設為已付" class="compact-checkbox w-4 h-4 rounded text-emerald-700 cursor-pointer flex-shrink-0">
+            <div class="min-w-0 flex-1">
+              <span onclick="event.stopPropagation(); handleSmartTextClick(event, this)" class="text-[10px] leading-tight text-gray-800 font-semibold break-words line-clamp-2 block select-none" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
+              ${item.note ? `<span onclick="event.stopPropagation(); handleSmartTextClick(event, this)" class="text-[8px] leading-tight text-subText break-words line-clamp-2 block select-none mt-0.5" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-0 flex-shrink-0">
+            <span class="text-[10px] font-bold font-sans text-orange-700 mr-0.5 max-w-[52px] truncate" title="${formatCurrency(item.price)}">${formatCurrency(item.price)}</span>
+            <button type="button" onclick="event.stopPropagation(); editTobuyItem('${jsArg(item.id)}')" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 active:scale-90 transition p-0">
+              <i class="ph ph-pencil-simple text-[13px] pointer-events-none"></i>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); deleteTobuyItem('${jsArg(item.id)}')" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}" class="w-5 h-6 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-90 transition p-0">
+              <i class="ph ph-trash text-[13px] pointer-events-none"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTobuyModal(editId = null) {
+      const form = document.getElementById('tobuy-form');
+      if (form) form.reset();
+      if (editId) {
+        const list = (state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage();
+        const item = list.find(i => String(i.id) === String(editId));
+        if (!item) {
+          showToast('找不到待買項目', true);
+          return;
+        }
+        document.getElementById('tobuy-modal-title').innerText = '編輯待買項目';
+        document.getElementById('tobuy-edit-id').value = item.id;
+        document.getElementById('tobuy-item-title').value = item.title || '';
+        document.getElementById('tobuy-item-price').value = item.price ?? '';
+        document.getElementById('tobuy-item-note').value = item.note || '';
+      } else {
+        document.getElementById('tobuy-modal-title').innerText = '新增待買項目';
+        document.getElementById('tobuy-edit-id').value = '';
+      }
+      document.getElementById('tobuy-modal').classList.remove('hidden');
+      syncBodyScrollLock();
+      focusFirstElementInModal('tobuy-modal', '#tobuy-item-title');
+    }
+
+    function closeTobuyModal() {
+      const form = document.getElementById('tobuy-form');
+      if (form) form.reset();
+      const editIdEl = document.getElementById('tobuy-edit-id');
+      if (editIdEl) editIdEl.value = '';
+      document.getElementById('tobuy-modal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function editTobuyItem(id) {
+      openTobuyModal(id);
+    }
+
+    function handleTobuySubmit(e) {
+      e.preventDefault();
+      if (isSubmittingTobuy) return;
+      isSubmittingTobuy = true;
+      try {
+        const id = document.getElementById('tobuy-edit-id').value;
+        const title = document.getElementById('tobuy-item-title').value.trim().slice(0, 60);
+        const rawPriceStr = String(document.getElementById('tobuy-item-price').value || '').trim();
+        const rawPrice = Number(rawPriceStr);
+        const note = document.getElementById('tobuy-item-note').value.trim().slice(0, 160);
+        if (!title) {
+          showToast('請輸入物品名稱', true);
+          return;
+        }
+        if (rawPriceStr === '' || !Number.isFinite(rawPrice) || rawPrice < 0 || rawPrice > MAX_AMOUNT) {
+          showToast('請輸入有效金額', true);
+          return;
+        }
+        if (rawPrice > 0 && rawPrice < 0.01) {
+          showToast('金額最小單位為 $0.01，若為備忘請填 0', true);
+          return;
+        }
+        const price = Math.round(rawPrice * 100) / 100;
+        const list = ((state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage()).slice();
+        const nowTs = Date.now();
+        if (id) {
+          const idx = list.findIndex(i => String(i.id) === String(id));
+          if (idx === -1) {
+            showToast('找不到待買項目，可能已被移除', true);
+            closeTobuyModal();
+            renderTobuy();
+            return;
+          }
+          list[idx] = { ...list[idx], title, price, note, updatedAt: nowTs };
+          showToast('已更新待買項目');
+        } else {
+          const newId = makeId('tobuy');
+          list.unshift({ id: newId, title, price, note, createdAt: nowTs, updatedAt: nowTs });
+          showToast('已新增待買項目');
+        }
+        saveTobuyToStorage(list);
+        closeTobuyModal();
+        renderTobuy();
+      } finally {
+        isSubmittingTobuy = false;
+      }
+    }
+
+    function executeTobuyDelete(id) {
+      if (isExecutingDelete) return;
+      const strId = String(id);
+      if (currentDeleteModalTargetId && currentDeleteModalTargetId !== strId) return;
+      isExecutingDelete = true;
+      try {
+        closeCustomDeleteModal();
+        const list = (state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage();
+        const nextList = list.filter(i => String(i.id) !== strId);
+        if (nextList.length === list.length) {
+          showToast('找不到該待買項目', true);
+          return;
+        }
+        saveTobuyToStorage(nextList);
+        renderTobuy();
+        showToast('已移除待買項目');
+      } finally {
+        isExecutingDelete = false;
+      }
+    }
+
+    function deleteTobuyItem(id) {
+      const strId = String(id);
+      const list = (state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage();
+      const item = list.find(i => String(i.id) === strId);
+      if (!item) return;
+
+      currentDeleteModalTargetId = strId;
+      const modal = document.getElementById('custom-delete-modal');
+      const titleEl = document.getElementById('delete-modal-title');
+      const descEl = document.getElementById('delete-modal-desc');
+      const actionsEl = document.getElementById('delete-modal-actions');
+
+      titleEl.innerText = `確定要移除待買「${item.title}」嗎？`;
+      descEl.innerText = `此項目將從待買清單中移除`;
+      actionsEl.innerHTML = `
+        <button type="button" data-action="delete" class="w-full py-3.5 bg-rose-600 text-white font-semibold rounded-xl text-sm active:scale-95 touch-manipulation">確定刪除</button>
+        <button type="button" data-action="cancel" class="w-full py-3 bg-gray-100 text-gray-600 font-semibold rounded-xl text-sm active:scale-95 touch-manipulation">取消</button>
+      `;
+
+      actionsEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const action = this.getAttribute('data-action');
+          if (action === 'cancel') {
+            closeCustomDeleteModal();
+          } else if (action === 'delete') {
+            executeTobuyDelete(strId);
+          }
+        };
+      });
+
+      modal.classList.remove('hidden');
+      syncBodyScrollLock();
+      focusFirstElementInModal('custom-delete-modal', 'button[data-action="cancel"]');
+    }
+
+    function moveTobuyToWishlist(id) {
+      const strId = String(id);
+      if (movingTobuyIds.has(strId)) return;
+      movingTobuyIds.add(strId);
+      try {
+        const list = ((state && Array.isArray(state.tobuy)) ? state.tobuy : loadTobuyFromStorage()).slice();
+        const idx = list.findIndex(i => String(i.id) === strId);
+        if (idx === -1) return;
+        const item = list[idx];
+        const nowTs = Date.now();
+        const targetMonth = getMonthStr(state.currentYear, state.currentMonth);
+        const newId = makeId('w');
+        const newWish = {
+          id: newId,
+          title: item.title,
+          price: clampAmount(item.price),
+          category: '不固定',
+          month: targetMonth,
+          note: item.note || '',
+          purchased: true,
+          paidAt: nowTs,
+          isFixed: false,
+          autoRollover: true,
+          createdAt: nowTs,
+          updatedAt: nowTs
+        };
+        wishMutationEpoch++;
+        state.wishlist.unshift(newWish);
+        const seq = queueWishUpdate(newId, newWish);
+        saveToLocalStorage();
+
+        list.splice(idx, 1);
+        saveTobuyToStorage(list);
+
+        render();
+        showToast(`已將「${item.title}」轉入本月不固定開支（已付費）`);
+
+        if (isWishlistCloudReady && fbSetDoc && fbDoc) {
+          markWishWriteInFlight(newId);
+          withCloudTimeout(fbSetDoc(fbDoc(db, 'shared_wishlist', newId), newWish))
+            .then(() => {
+              clearWishWriteInFlight(newId);
+              if (pendingDeletedWish.has(newId)) {
+                return withCloudTimeout(fbDeleteDoc(fbDoc(db, 'shared_wishlist', newId)));
+              }
+              syncedCloudWishIds.add(newId);
+              persistSyncedCloudIds();
+              clearWishUpdate(newId, seq);
+            })
+            .catch(err => {
+              clearWishWriteInFlight(newId);
+              diagLog(`待買轉入不固定雲端同步失敗 (${newId})：${err.message || err}`, true);
+            });
+        }
+      } finally {
+        movingTobuyIds.delete(strId);
+      }
+    }
+
     Object.assign(window, {
       changeMonth,
       changeYear,
       jumpToMonth,
       setAnnualChartView,
+      openTobuyModal,
+      closeTobuyModal,
+      editTobuyItem,
+      deleteTobuyItem,
+      handleTobuySubmit,
+      moveTobuyToWishlist,
       openWishlistModal,
       closeWishlistModal,
       handleCategoryChange,
@@ -4463,9 +4881,10 @@ function renderCategoryMonthlyChart(wishlist) {
       const realNow = new Date();
       const currentRealStr = getMonthStr(realNow.getFullYear(), realNow.getMonth() + 1);
       if (currentRealStr !== lastKnownRealMonth) {
+        const prevRealMonth = lastKnownRealMonth;
+        lastKnownRealMonth = currentRealStr;
         monthNavChain = monthNavChain.then(async () => {
-          const wasOnRealMonth = getMonthStr(state.currentYear, state.currentMonth) === lastKnownRealMonth;
-          lastKnownRealMonth = currentRealStr;
+          const wasOnRealMonth = getMonthStr(state.currentYear, state.currentMonth) === prevRealMonth;
           if (wasOnRealMonth) {
             state.currentYear = realNow.getFullYear();
             state.currentMonth = realNow.getMonth() + 1;
@@ -4477,6 +4896,13 @@ function renderCategoryMonthlyChart(wishlist) {
       }
       return monthNavChain;
     }
+
+    window.addEventListener('pagehide', () => {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      if (metaRetryTimer) { clearTimeout(metaRetryTimer); metaRetryTimer = null; }
+      if (typeof unsubWishlist === 'function') { unsubWishlist(); unsubWishlist = null; }
+      if (typeof unsubIncomes === 'function') { unsubIncomes(); unsubIncomes = null; }
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
